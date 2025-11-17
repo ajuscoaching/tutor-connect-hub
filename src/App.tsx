@@ -7,6 +7,7 @@ import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import PostRequirement from "./pages/PostRequirement";
 import TutorAuth from "./pages/TutorAuth";
+import TutorDashboard from "./pages/TutorDashboard";
 import HowItWorks from "./pages/HowItWorks";
 import FAQ from "./pages/FAQ";
 import Contact from "./pages/Contact";
@@ -24,6 +25,7 @@ const App = () => (
           <Route path="/" element={<Index />} />
           <Route path="/post-requirement" element={<PostRequirement />} />
           <Route path="/auth/tutor" element={<TutorAuth />} />
+          <Route path="/dashboard/tutor" element={<TutorDashboard />} />
           <Route path="/how-it-works" element={<HowItWorks />} />
           <Route path="/faq" element={<FAQ />} />
           <Route path="/contact" element={<Contact />} />
