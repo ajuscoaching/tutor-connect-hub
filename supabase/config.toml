@@ -1,1 +1,4 @@
 project_id = "butrhrepondbmvcsdgyg"
+
+[functions.unlock-contact]
+verify_jwt = true
