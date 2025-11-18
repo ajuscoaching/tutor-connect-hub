@@ -44,6 +44,7 @@ export type Database = {
           coins_change: number
           created_at: string | null
           id: string
+          metadata: Json | null
           reference_id: string | null
           tutor_id: string
           type: Database["public"]["Enums"]["transaction_type"]
@@ -53,6 +54,7 @@ export type Database = {
           coins_change: number
           created_at?: string | null
           id?: string
+          metadata?: Json | null
           reference_id?: string | null
           tutor_id: string
           type: Database["public"]["Enums"]["transaction_type"]
@@ -62,6 +64,7 @@ export type Database = {
           coins_change?: number
           created_at?: string | null
           id?: string
+          metadata?: Json | null
           reference_id?: string | null
           tutor_id?: string
           type?: Database["public"]["Enums"]["transaction_type"]
@@ -220,16 +223,18 @@ export type Database = {
         Row: {
           bio: string | null
           classes: string[] | null
-          coins: number | null
           created_at: string | null
           email: string
           email_verified: boolean | null
           experience: string | null
-          free_coins_granted_month: string | null
+          free_coin_expiry_at: string | null
+          free_coins: number | null
+          free_coins_available_at: string | null
           hourly_rate: number | null
           id: string
           is_approved: boolean | null
           name: string
+          paid_coins: number | null
           phone: string
           phone_verified_by_admin: boolean | null
           photo_url: string | null
@@ -239,16 +244,18 @@ export type Database = {
         Insert: {
           bio?: string | null
           classes?: string[] | null
-          coins?: number | null
           created_at?: string | null
           email: string
           email_verified?: boolean | null
           experience?: string | null
-          free_coins_granted_month?: string | null
+          free_coin_expiry_at?: string | null
+          free_coins?: number | null
+          free_coins_available_at?: string | null
           hourly_rate?: number | null
           id: string
           is_approved?: boolean | null
           name: string
+          paid_coins?: number | null
           phone: string
           phone_verified_by_admin?: boolean | null
           photo_url?: string | null
@@ -258,16 +265,18 @@ export type Database = {
         Update: {
           bio?: string | null
           classes?: string[] | null
-          coins?: number | null
           created_at?: string | null
           email?: string
           email_verified?: boolean | null
           experience?: string | null
-          free_coins_granted_month?: string | null
+          free_coin_expiry_at?: string | null
+          free_coins?: number | null
+          free_coins_available_at?: string | null
           hourly_rate?: number | null
           id?: string
           is_approved?: boolean | null
           name?: string
+          paid_coins?: number | null
           phone?: string
           phone_verified_by_admin?: boolean | null
           photo_url?: string | null
@@ -323,6 +332,8 @@ export type Database = {
         | "admin_adjust"
         | "refund"
         | "monthly_reset"
+        | "unlock_paid"
+        | "unlock_free"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -458,6 +469,8 @@ export const Constants = {
         "admin_adjust",
         "refund",
         "monthly_reset",
+        "unlock_paid",
+        "unlock_free",
       ],
     },
   },
