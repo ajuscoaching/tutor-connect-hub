@@ -28,7 +28,10 @@ interface Tutor {
   name: string;
   email: string;
   phone: string;
-  coins: number;
+  paid_coins: number;
+  free_coins: number;
+  free_coin_expiry_at: string | null;
+  free_coins_available_at: string | null;
   is_approved: boolean;
   phone_verified_by_admin: boolean;
 }
@@ -183,7 +186,7 @@ const TutorDashboard = () => {
       return;
     }
 
-    if (tutor.coins < 20) {
+    if (tutor.paid_coins < 20 && tutor.free_coins < 20) {
       toast({
         title: "Insufficient Coins",
         description: "You need at least 20 coins to unlock a contact. Please purchase more coins.",
@@ -317,8 +320,25 @@ const TutorDashboard = () => {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-4xl font-bold text-primary-foreground mb-4">
-              {tutor.coins} Coins
+            <div className="space-y-3 mb-4">
+              <div className="flex items-center justify-between">
+                <span className="text-lg text-primary-foreground/80">Paid Coins:</span>
+                <span className="text-3xl font-bold text-primary-foreground">{tutor.paid_coins}</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-lg text-primary-foreground/80">Free Coins:</span>
+                <span className="text-3xl font-bold text-primary-foreground">{tutor.free_coins}</span>
+              </div>
+              {tutor.free_coins > 0 && tutor.free_coin_expiry_at && (
+                <p className="text-sm text-primary-foreground/70">
+                  Expires: {new Date(tutor.free_coin_expiry_at).toLocaleString()}
+                </p>
+              )}
+              {tutor.free_coins === 0 && tutor.free_coins_available_at && (
+                <p className="text-sm text-primary-foreground/70">
+                  Renews at: 12:00 AM IST on {new Date(tutor.free_coins_available_at).toLocaleDateString()}
+                </p>
+              )}
             </div>
             <div className="flex gap-4">
               <Badge variant={tutor.is_approved ? "default" : "secondary"}>
