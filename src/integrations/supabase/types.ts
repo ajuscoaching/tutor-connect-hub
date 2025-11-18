@@ -309,6 +309,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      unlock_contact: {
+        Args: { p_requirement_id: string; p_tutor_id: string }
+        Returns: boolean
+      }
     }
     Enums: {
       app_role: "admin" | "tutor"
