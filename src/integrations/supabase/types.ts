@@ -311,6 +311,50 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_approve_tutor: {
+        Args: {
+          p_admin_reason?: string
+          p_phone_verified: boolean
+          p_set_approved: boolean
+          p_tutor_id: string
+        }
+        Returns: boolean
+      }
+      admin_force_reveal: {
+        Args: {
+          p_cost_source?: string
+          p_requirement_id: string
+          p_tutor_id: string
+        }
+        Returns: boolean
+      }
+      admin_grant_coins: {
+        Args: {
+          p_free_coins?: number
+          p_paid_coins?: number
+          p_reason?: string
+          p_tutor_id: string
+        }
+        Returns: boolean
+      }
+      admin_revoke_unlock: {
+        Args: {
+          p_refund?: boolean
+          p_revoke_reason: string
+          p_unlock_id: string
+        }
+        Returns: boolean
+      }
+      admin_update_requirement: {
+        Args: {
+          p_approved?: boolean
+          p_closed?: boolean
+          p_closed_reason?: string
+          p_reason?: string
+          p_requirement_id: string
+        }
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -334,6 +378,10 @@ export type Database = {
         | "monthly_reset"
         | "unlock_paid"
         | "unlock_free"
+        | "admin_grant_paid"
+        | "admin_grant_free"
+        | "refund_paid"
+        | "refund_free"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -471,6 +519,10 @@ export const Constants = {
         "monthly_reset",
         "unlock_paid",
         "unlock_free",
+        "admin_grant_paid",
+        "admin_grant_free",
+        "refund_paid",
+        "refund_free",
       ],
     },
   },
