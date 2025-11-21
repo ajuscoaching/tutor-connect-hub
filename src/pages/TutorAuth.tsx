@@ -7,56 +7,96 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2 } from "lucide-react";
+import { Loader2, CheckCircle2, Mail } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 
 const TutorAuth = () => {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
-  const [loginData, setLoginData] = useState({ email: "", otp: "" });
+  const [loginEmail, setLoginEmail] = useState("");
   const [signupData, setSignupData] = useState({
     name: "",
     email: "",
     phone: "",
   });
-  const [otpSent, setOtpSent] = useState(false);
+  const [loginOtpSent, setLoginOtpSent] = useState(false);
+  const [signupOtpSent, setSignupOtpSent] = useState(false);
 
-  const handleSendOTP = async (email: string) => {
-    setIsLoading(true);
-    // TODO: Implement Supabase OTP sending
-    setTimeout(() => {
-      setOtpSent(true);
-      toast({
-        title: "OTP Sent",
-        description: "Please check your email for the verification code.",
-      });
-      setIsLoading(false);
-    }, 1000);
-  };
-
-  const handleLogin = async (e: React.FormEvent) => {
+  const handleLoginOtp = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    // TODO: Implement Supabase OTP verification and login
-    setTimeout(() => {
-      toast({
-        title: "Success",
-        description: "Login successful!",
+
+    try {
+      const redirectUrl = `${window.location.origin}/auth/callback`;
+      
+      const { error } = await supabase.auth.signInWithOtp({
+        email: loginEmail,
+        options: {
+          emailRedirectTo: redirectUrl,
+        },
       });
+
+      if (error) throw error;
+
+      setLoginOtpSent(true);
+      toast({
+        title: "Check Your Email",
+        description: "We've sent you a magic link to sign in.",
+      });
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to send login link",
+        variant: "destructive",
+      });
+    } finally {
       setIsLoading(false);
-    }, 1000);
+    }
   };
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    // TODO: Implement Supabase signup with OTP
-    setTimeout(() => {
-      toast({
-        title: "Success",
-        description: "Please check your email to verify your account.",
+
+    try {
+      const redirectUrl = `${window.location.origin}/auth/callback`;
+
+      // Store signup data in localStorage to use after email verification
+      localStorage.setItem(
+        "pendingTutorSignup",
+        JSON.stringify({
+          name: signupData.name,
+          phone: signupData.phone,
+        })
+      );
+
+      const { error } = await supabase.auth.signInWithOtp({
+        email: signupData.email,
+        options: {
+          emailRedirectTo: redirectUrl,
+          data: {
+            name: signupData.name,
+            phone: signupData.phone,
+          },
+        },
       });
+
+      if (error) throw error;
+
+      setSignupOtpSent(true);
+      toast({
+        title: "Check Your Email",
+        description: "We've sent you a verification link to complete your signup.",
+      });
+    } catch (error: any) {
+      toast({
+        title: "Signup Failed",
+        description: error.message || "Failed to create account",
+        variant: "destructive",
+      });
+    } finally {
       setIsLoading(false);
-    }, 1000);
+    }
   };
 
   return (
@@ -80,130 +120,155 @@ const TutorAuth = () => {
                 </TabsList>
 
                 <TabsContent value="login">
-                  <form onSubmit={handleLogin} className="space-y-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="login-email">Email Address</Label>
-                      <Input
-                        id="login-email"
-                        type="email"
-                        value={loginData.email}
-                        onChange={(e) => setLoginData({ ...loginData, email: e.target.value })}
-                        placeholder="your.email@example.com"
-                        required
-                      />
-                    </div>
+                  {!loginOtpSent ? (
+                    <form onSubmit={handleLoginOtp} className="space-y-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="login-email">Email Address</Label>
+                        <Input
+                          id="login-email"
+                          type="email"
+                          value={loginEmail}
+                          onChange={(e) => setLoginEmail(e.target.value)}
+                          placeholder="your.email@example.com"
+                          required
+                        />
+                      </div>
 
-                    {!otpSent ? (
                       <Button
-                        type="button"
-                        className="w-full bg-primary hover:bg-primary-hover"
-                        onClick={() => handleSendOTP(loginData.email)}
-                        disabled={isLoading || !loginData.email}
+                        type="submit"
+                        className="w-full bg-primary hover:bg-primary/90"
+                        disabled={isLoading || !loginEmail}
                       >
                         {isLoading ? (
                           <>
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            Sending...
+                            Sending Magic Link...
                           </>
                         ) : (
-                          "Send OTP"
+                          <>
+                            <Mail className="mr-2 h-4 w-4" />
+                            Send Login Link
+                          </>
                         )}
                       </Button>
-                    ) : (
-                      <>
-                        <div className="space-y-2">
-                          <Label htmlFor="otp">Enter OTP</Label>
-                          <Input
-                            id="otp"
-                            type="text"
-                            value={loginData.otp}
-                            onChange={(e) => setLoginData({ ...loginData, otp: e.target.value })}
-                            placeholder="123456"
-                            maxLength={6}
-                            required
-                          />
-                        </div>
-                        <Button
-                          type="submit"
-                          className="w-full bg-primary hover:bg-primary-hover"
-                          disabled={isLoading}
-                        >
-                          {isLoading ? (
-                            <>
-                              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                              Verifying...
-                            </>
-                          ) : (
-                            "Verify & Login"
-                          )}
-                        </Button>
-                      </>
-                    )}
-                  </form>
+                    </form>
+                  ) : (
+                    <div className="space-y-4 text-center py-6">
+                      <div className="flex justify-center">
+                        <CheckCircle2 className="h-16 w-16 text-success" />
+                      </div>
+                      <div className="space-y-2">
+                        <h3 className="font-semibold text-lg">Check Your Email</h3>
+                        <p className="text-sm text-muted-foreground">
+                          We've sent a magic link to <strong>{loginEmail}</strong>
+                        </p>
+                        <p className="text-sm text-muted-foreground">
+                          Click the link in the email to sign in to your account.
+                        </p>
+                      </div>
+                      <Button
+                        variant="outline"
+                        onClick={() => {
+                          setLoginOtpSent(false);
+                          setLoginEmail("");
+                        }}
+                        className="mt-4"
+                      >
+                        Send to Different Email
+                      </Button>
+                    </div>
+                  )}
                 </TabsContent>
 
                 <TabsContent value="signup">
-                  <form onSubmit={handleSignup} className="space-y-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="signup-name">Full Name</Label>
-                      <Input
-                        id="signup-name"
-                        value={signupData.name}
-                        onChange={(e) => setSignupData({ ...signupData, name: e.target.value })}
-                        placeholder="Enter your full name"
-                        required
-                      />
-                    </div>
+                  {!signupOtpSent ? (
+                    <form onSubmit={handleSignup} className="space-y-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="signup-name">Full Name</Label>
+                        <Input
+                          id="signup-name"
+                          value={signupData.name}
+                          onChange={(e) => setSignupData({ ...signupData, name: e.target.value })}
+                          placeholder="Enter your full name"
+                          required
+                        />
+                      </div>
 
-                    <div className="space-y-2">
-                      <Label htmlFor="signup-email">Email Address</Label>
-                      <Input
-                        id="signup-email"
-                        type="email"
-                        value={signupData.email}
-                        onChange={(e) => setSignupData({ ...signupData, email: e.target.value })}
-                        placeholder="your.email@example.com"
-                        required
-                      />
-                    </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="signup-email">Email Address</Label>
+                        <Input
+                          id="signup-email"
+                          type="email"
+                          value={signupData.email}
+                          onChange={(e) => setSignupData({ ...signupData, email: e.target.value })}
+                          placeholder="your.email@example.com"
+                          required
+                        />
+                      </div>
 
-                    <div className="space-y-2">
-                      <Label htmlFor="signup-phone">Phone Number</Label>
-                      <Input
-                        id="signup-phone"
-                        type="tel"
-                        value={signupData.phone}
-                        onChange={(e) => setSignupData({ ...signupData, phone: e.target.value })}
-                        placeholder="+91 98765 43210"
-                        required
-                      />
-                      <p className="text-xs text-muted-foreground">
-                        Your phone number will be manually verified by our admin team
-                      </p>
-                    </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="signup-phone">Phone Number</Label>
+                        <Input
+                          id="signup-phone"
+                          type="tel"
+                          value={signupData.phone}
+                          onChange={(e) => setSignupData({ ...signupData, phone: e.target.value })}
+                          placeholder="+91 98765 43210"
+                          required
+                        />
+                        <p className="text-xs text-muted-foreground">
+                          Your phone number will be manually verified by our admin team
+                        </p>
+                      </div>
 
-                    <div className="bg-warning/10 border border-warning/20 rounded-lg p-3">
-                      <p className="text-sm text-warning-foreground">
-                        <strong>Note:</strong> After signup, your account will need admin approval 
-                        before you can unlock student contacts.
-                      </p>
-                    </div>
+                      <div className="bg-warning/10 border border-warning/20 rounded-lg p-3">
+                        <p className="text-sm text-warning-foreground">
+                          <strong>Note:</strong> After signup, your account will need admin approval 
+                          before you can unlock student contacts.
+                        </p>
+                      </div>
 
-                    <Button
-                      type="submit"
-                      className="w-full bg-primary hover:bg-primary-hover"
-                      disabled={isLoading}
-                    >
-                      {isLoading ? (
-                        <>
-                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                          Creating Account...
-                        </>
-                      ) : (
-                        "Create Tutor Account"
-                      )}
-                    </Button>
-                  </form>
+                      <Button
+                        type="submit"
+                        className="w-full bg-primary hover:bg-primary/90"
+                        disabled={isLoading}
+                      >
+                        {isLoading ? (
+                          <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            Creating Account...
+                          </>
+                        ) : (
+                          "Create Tutor Account"
+                        )}
+                      </Button>
+                    </form>
+                  ) : (
+                    <div className="space-y-4 text-center py-6">
+                      <div className="flex justify-center">
+                        <CheckCircle2 className="h-16 w-16 text-success" />
+                      </div>
+                      <div className="space-y-2">
+                        <h3 className="font-semibold text-lg">Verify Your Email</h3>
+                        <p className="text-sm text-muted-foreground">
+                          We've sent a verification link to <strong>{signupData.email}</strong>
+                        </p>
+                        <p className="text-sm text-muted-foreground">
+                          Click the link to verify your email and complete your tutor account setup.
+                        </p>
+                      </div>
+                      <Button
+                        variant="outline"
+                        onClick={() => {
+                          setSignupOtpSent(false);
+                          setSignupData({ name: "", email: "", phone: "" });
+                        }}
+                        className="mt-4"
+                      >
+                        Use Different Email
+                      </Button>
+                    </div>
+                  )}
                 </TabsContent>
               </Tabs>
             </CardContent>
